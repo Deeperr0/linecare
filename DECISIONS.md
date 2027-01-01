@@ -37,3 +37,4 @@
 | One CI job, frontend first, then backend | Two jobs at the same time | The backend build packs the built page, so the order matters. One job is also easier to read. |
 | Actions fixed to an exact commit | A version tag such as `v7` | A tag can be moved to different code later. A commit can't change. |
 | CI can only read the code | GitHub's default permissions | Running the tests needs nothing more, so a bad package could do less harm. |
+| A backend test opens `/` and expects the LineCare page | Trust the build order | Without it, CI stays green when the page is missing. The cost: the frontend must be built before `./mvnw test`. |
