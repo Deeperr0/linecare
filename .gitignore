@@ -1,0 +1,32 @@
+# Build output
+target/
+
+# Editors and OS
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+.DS_Store
+
+# Logs
+*.log
+
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*service-account*.json
+*credentials*.json
+
+# Personal Claude Code settings
+.claude/settings.local.json
+
+
+CLAUDE.md
+PLAN.md
