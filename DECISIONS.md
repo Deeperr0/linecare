@@ -19,3 +19,13 @@
 | Spring MVC (`starter-webmvc`) | WebFlux | Plain request and response code is easier to read and test. |
 | Show only `/actuator/health` | Spring Boot's defaults | The defaults also serve an `/actuator` index and liveness and readiness URLs. Nothing uses them yet. |
 | Health test on a real server and random port | MockMvc | It checks the real HTTP path, and cannot clash with an app already on port 8080. |
+| A health check used for restarts stays UP when only Firestore is down | Report DOWN | A restart can't fix Firestore, and it would interrupt requests that don't need it. |
+
+## Step 1.2: React page
+
+| Choice | Alternative | Reason |
+| --- | --- | --- |
+| Vite builds straight into Spring Boot's `static` folder | A Maven plugin that runs npm | No extra plugin to learn. The cost: `npm run build` must run before the Maven build. |
+| Vitest | Jest | It uses the same settings file as Vite, so TypeScript and React need no second setup. |
+| Git ignores the built page | Commit it | It can always be rebuilt, and a committed copy could be older than the code. |
+| npm packages may not run scripts during install | npm's default, which allows it | Several npm attacks stole tokens this way, and none of our packages need it. |

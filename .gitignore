@@ -1,5 +1,8 @@
 # Build output
 target/
+node_modules/
+# The built React page, created by "npm run build"
+backend/src/main/resources/static/
 
 # Editors and OS
 .idea/
