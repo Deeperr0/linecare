@@ -1,7 +1,9 @@
 name: CI
 
-# Run for every pull request, and again when new commits are added to it.
-on: pull_request
+# Run for every pull request. The deploy workflow also runs it first.
+on:
+  pull_request:
+  workflow_call:
 
 # This workflow may read the code, and nothing else.
 permissions:
@@ -11,7 +13,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     # Stop a stuck run instead of using up minutes.
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       # The long codes are exact versions of the actions. A tag like v7 can be
       # moved to different code later, but a commit code can't.
@@ -31,19 +33,11 @@ jobs:
           distribution: temurin
           java-version: 25
 
-      - name: Install frontend packages
-        working-directory: frontend
-        run: npm ci
+      - name: Install packages
+        run: |
+          (cd frontend && npm ci)
+          (cd emulators && npm ci)
 
-      - name: Test the frontend
-        working-directory: frontend
-        run: npm test
-
-      # Must come before the backend build, which packs the built page.
-      - name: Build the frontend
-        working-directory: frontend
-        run: npm run build
-
-      - name: Test and build the backend
-        working-directory: backend
-        run: ./mvnw -B clean package
+      # The same script as on a laptop: page tests, server tests, browser tests.
+      - name: Run all tests
+        run: ./scripts/test.sh

@@ -1,0 +1,67 @@
+name: Deploy
+
+# Runs after a merge to main. Until the Google Cloud values are set in GitHub
+# (docs/SETUP-GCP.md, step 7), only the tests run.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Never two deployments at once.
+concurrency: deploy
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: test
+    if: vars.GCP_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # Lets GitHub prove to Google who it is. Replaces a stored key.
+      id-token: write
+    env:
+      REGION: europe-west1
+      PROJECT: ${{ vars.GCP_PROJECT_ID }}
+      IMAGE: europe-west1-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/linecare/app:${{ github.sha }}
+      API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+      VIEWER_EMAIL: ${{ vars.VITE_VIEWER_EMAIL }}
+      VIEWER_PASSWORD: ${{ vars.VITE_VIEWER_PASSWORD }}
+    steps:
+      - name: Get the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Sign in to Google Cloud for a few minutes
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_IDENTITY_PROVIDER }}
+          service_account: deployer@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com
+
+      - name: Install gcloud
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+
+      - name: Build and upload the container
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker build --tag "$IMAGE" \
+            --build-arg VITE_FIREBASE_API_KEY="$API_KEY" \
+            --build-arg VITE_FIREBASE_PROJECT_ID="$PROJECT" \
+            --build-arg VITE_VIEWER_EMAIL="$VIEWER_EMAIL" \
+            --build-arg VITE_VIEWER_PASSWORD="$VIEWER_PASSWORD" .
+          docker push "$IMAGE"
+
+      # Settings such as memory and the instance limit stay as they were.
+      - name: Deploy
+        run: gcloud run deploy linecare --image "$IMAGE" --region "$REGION" --project "$PROJECT" --quiet
+
+      - name: Check that the new version answers
+        run: |
+          url=$(gcloud run services describe linecare --region "$REGION" --project "$PROJECT" --format 'value(status.url)')
+          curl --fail --silent --show-error --retry 5 --retry-all-errors "$url/actuator/health"
