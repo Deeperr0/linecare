@@ -1,0 +1,17 @@
+{
+  "lines": {
+    "FILLING_1": "Filling line 1",
+    "PACKING_1": "Packing line 1",
+    "PACKING_2": "Packing line 2"
+  },
+  "reasons": {
+    "MATERIAL_JAM": "Material jam",
+    "MISSING_MATERIAL": "Missing material",
+    "CHANGEOVER": "Changeover",
+    "CLEANING": "Cleaning",
+    "SENSOR_FAULT": "Sensor fault",
+    "MACHINE_FAULT": "Machine fault",
+    "QUALITY_CHECK": "Quality check",
+    "OTHER": "Other"
+  }
+}
