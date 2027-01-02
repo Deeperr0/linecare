@@ -1,0 +1,12 @@
+{
+  "name": "linecare-emulators",
+  "private": true,
+  "description": "Local stand-ins for Firestore and Firebase sign-in. Never part of the deployed app.",
+  "scripts": {
+    "start": "firebase emulators:start --project demo-linecare --only firestore,auth",
+    "exec": "firebase emulators:exec --project demo-linecare --only firestore,auth"
+  },
+  "devDependencies": {
+    "firebase-tools": "^16.0.1"
+  }
+}
