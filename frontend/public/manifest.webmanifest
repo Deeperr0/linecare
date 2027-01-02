@@ -1,0 +1,9 @@
+{
+  "name": "LineCare",
+  "short_name": "LineCare",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f0f4f6",
+  "theme_color": "#cbdde9",
+  "icons": [{ "src": "/assets/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

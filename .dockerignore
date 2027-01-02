@@ -1,0 +1,12 @@
+# Only what the image needs, so nothing private can slip in.
+*
+!frontend
+!backend
+frontend/node_modules
+frontend/.env.emulator
+frontend/e2e
+frontend/test-results
+frontend/playwright-report
+backend/target
+backend/src/main/resources/static
+backend/src/test

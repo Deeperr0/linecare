@@ -14,13 +14,16 @@ backend/src/main/resources/static/
 .factorypath
 .DS_Store
 
-# Logs
+# Logs and test reports
 *.log
+frontend/test-results/
+frontend/playwright-report/
 
 # Secrets: never commit these
 .env
 .env.*
 !.env.example
+!frontend/.env.emulator
 *.pem
 *.key
 *.p12
